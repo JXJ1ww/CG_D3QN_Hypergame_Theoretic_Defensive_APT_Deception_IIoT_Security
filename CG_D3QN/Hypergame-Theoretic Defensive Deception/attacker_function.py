@@ -132,18 +132,18 @@ def calc_APV(G_att, G_real, node_ID, attack_cost, attack_detect_prob):
 # Attack Impact of given attack k of attacker i
 # new_compromised_list is new compromised node IDs (do not include already compromised node)
 # Return: ai_{ik}
-def attack_impact(G, new_compromised_list, _Omeka, V):
+def attack_impact(G, new_compromised_list, _Omeka):
     _Omeka = 0
     if len(new_compromised_list) == 0:
         return 0
 
-    L = V.number_of_nodes()
+
     N = G.number_of_nodes()
     sum_em_ag = 0
     for n in new_compromised_list:
         sum_em_ag += G.nodes[n].get("A", 0)  # Sum of  A
 
-    part1 = sum_em_ag / L
+    part1 = sum_em_ag / N
 
     total_criticality = 0
     for n in new_compromised_list:

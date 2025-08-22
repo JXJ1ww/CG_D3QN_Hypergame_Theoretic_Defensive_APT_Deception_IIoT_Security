@@ -1539,26 +1539,60 @@ def display_hitting_prob(schemes, legend_name):
     plt.savefig("Figure/All-In-One/Hitting_Prob_AllInOne.png", dpi=figure_dpi)
     plt.show()
 
+
 def display_legend():
-    fig = plt.figure()
-    #figlegend = plt.figure(figsize=(17.8, 0.5))
-    figlegend = plt.figure(figsize=(16.5, 0.5))
-    # figlegend = plt.figure(figsize=(12.3, 0.5))  # for LR
-    ax = fig.add_subplot(111)
+    import matplotlib.patches as mpatches
 
+    # 柱状图配色（应与你主图中的颜色保持一致）
+    colors = ['tab:blue', 'tab:orange', 'tab:green', 'tab:red',
+              'tab:purple', 'tab:brown', 'tab:pink', 'tab:gray']
 
-    lines = []
+    # 创建图例图像（用于图注展示）
+    figlegend = plt.figure(figsize=(16.5, 0.5))  # 图注行高和宽度可调
+    legend_handles = []
+
+    # 创建每个柱状图标签用的颜色块（mpatches.Rectangle）
     for schemes_index in range(len(schemes)):
-        line, = ax.plot([1, 2, 3], linestyle=all_linestyle[schemes_index], markersize=marker_size/1.5, marker=marker_list[schemes_index], label=legend_name[schemes_index])
-        lines.append(line)
-    figlegend.legend(handles=lines,prop={"size": legend_size}, ncol=len(legend_name))
+        patch = mpatches.Patch(
+            color=colors[schemes_index % len(colors)],
+            label=legend_name[schemes_index],
+            edgecolor='black',
+            linewidth=1.2
+        )
+        legend_handles.append(patch)
 
-    fig.show()
-    figlegend.show()
+    # 添加图注
+    figlegend.legend(
+        handles=legend_handles,
+        prop={"size": legend_size},
+        ncol=len(legend_name),  # 每行显示多少个标签
+        loc='center',
+        frameon=True,
+        edgecolor='black'
+    )
+
+    # 显示与保存
+    figlegend.tight_layout()
     os.makedirs("Figure/All-In-One", exist_ok=True)
-    figlegend.savefig("Figure/All-In-One/legend.svg", dpi=figure_dpi)
-    figlegend.savefig("Figure/All-In-One/legend.eps", dpi=figure_dpi)
-    figlegend.savefig("Figure/All-In-One/legend.png", dpi=figure_dpi)
+    figlegend.savefig("Figure/All-In-One/legend.svg", dpi=figure_dpi, bbox_inches='tight')
+    figlegend.savefig("Figure/All-In-One/legend.eps", dpi=figure_dpi, bbox_inches='tight')
+    figlegend.savefig("Figure/All-In-One/legend.png", dpi=figure_dpi, bbox_inches='tight')
+    plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 def display_MTTSF_varying_VUB():
     plt.figure(figsize=(figure_width, figure_high))
@@ -2059,43 +2093,152 @@ def display_MTTSF_varying_AAP():
     plt.savefig("Figure/All-In-One/varying_AAP/MTTSF.png", dpi=figure_dpi)
     plt.show()
 
-def display_cost_varying_AAP():
-    # attacker cost
+# def display_cost_varying_AAP():
+#     # attacker cost
+#     plt.figure(figsize=(figure_width, figure_high + 0.75))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/att_cost.pkl", "rb")
+#         att_cost = pickle.load(the_file)
+#         the_file.close()
+#
+#         y_axis = np.zeros(len(att_cost))
+#         error = np.zeros(len(att_cost))
+#         for varying_key in att_cost.keys():
+#             cost_list = []
+#             att_cost_sum = 0
+#             att_cost_counter = 0
+#             for sim_key in att_cost[varying_key].keys():
+#                 for cost_per_game in att_cost[varying_key][sim_key]:
+#                     att_cost_sum += sum(cost_per_game)
+#                     cost_list += list(cost_per_game)
+#                     att_cost_counter += len(cost_per_game)
+#             y_axis[varying_key] = att_cost_sum/att_cost_counter
+#             error[varying_key] = np.std(cost_list)
+#
+#         plt.plot(list(att_cost.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+#         # plt.errorbar(list(att_cost.keys()), y_axis, yerr=error, capsize=10)
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=4,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#     plt.xticks(list(att_cost.keys()), varying_range, fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Attack Success Rate", fontsize=font_size)
+#     plt.ylabel("Attack Cost", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_AAP/att_cost.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/att_cost.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/att_cost.png", dpi=figure_dpi)
+#     plt.show()
+#
+#
+#     # defender cost
+#     plt.figure(figsize=(figure_width, figure_high + 0.75))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/def_cost.pkl", "rb")
+#         def_cost = pickle.load(the_file)
+#         the_file.close()
+#
+#         y_axis = np.zeros(len(def_cost))
+#         error = np.zeros(len(att_cost))
+#         for varying_key in def_cost.keys():
+#             cost_list = []
+#             def_cost_sum = 0
+#             def_cost_counter = 0
+#             for sim_key in def_cost[varying_key].keys():
+#                 for cost_per_game in def_cost[varying_key][sim_key]:
+#                     def_cost_sum += sum(cost_per_game)
+#                     cost_list += list(cost_per_game)
+#                     def_cost_counter += len(cost_per_game)
+#             y_axis[varying_key] = def_cost_sum/def_cost_counter
+#             error[varying_key] = np.std(cost_list)
+#
+#         plt.plot(list(def_cost.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+#         # plt.errorbar(list(att_cost.keys()), y_axis, yerr=error, capsize=10)
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=4,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#     plt.xticks(list(def_cost.keys()), varying_range, fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Attack Success Rate", fontsize=font_size)
+#     plt.ylabel("Defense Cost", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_AAP/def_cost.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/def_cost.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/def_cost.png", dpi=figure_dpi)
+#     plt.show()
+
+
+def display_cost_varying_AAP(bar_linewidth=None):
+    n_schemes = len(schemes)
+    colors = ['tab:blue', 'tab:orange', 'tab:green', 'tab:red',
+              'tab:purple', 'tab:brown', 'tab:pink', 'tab:gray']
+
+    # 读取横坐标标签
+    with open(f"data/{schemes[0]}/varying_AAP/AAP_Range.pkl", "rb") as f:
+        varying_range = pickle.load(f)
+
+    x_labels = varying_range
+    n_groups = len(x_labels)
+    bar_width = 0.8 / n_schemes
+    x = np.arange(n_groups)
+
+    # 画 attacker cost
     plt.figure(figsize=(figure_width, figure_high + 0.75))
-    for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/att_cost.pkl", "rb")
-        att_cost = pickle.load(the_file)
-        the_file.close()
+    for idx, scheme in enumerate(schemes):
+        with open(f"data/{scheme}/varying_AAP/att_cost.pkl", "rb") as f:
+            att_cost = pickle.load(f)
 
-        y_axis = np.zeros(len(att_cost))
-        error = np.zeros(len(att_cost))
-        for varying_key in att_cost.keys():
+        y_values = np.zeros(n_groups)
+        errors = np.zeros(n_groups)
+        for i, key in enumerate(sorted(att_cost.keys())):
             cost_list = []
-            att_cost_sum = 0
-            att_cost_counter = 0
-            for sim_key in att_cost[varying_key].keys():
-                for cost_per_game in att_cost[varying_key][sim_key]:
-                    att_cost_sum += sum(cost_per_game)
-                    cost_list += list(cost_per_game)
-                    att_cost_counter += len(cost_per_game)
-            y_axis[varying_key] = att_cost_sum/att_cost_counter
-            error[varying_key] = np.std(cost_list)
+            for sim_key in att_cost[key].keys():
+                for cost_per_game in att_cost[key][sim_key]:
+                    cost_list.extend(cost_per_game)
+            y_values[i] = np.mean(cost_list)
+            errors[i] = np.std(cost_list)
 
-        plt.plot(list(att_cost.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
-        # plt.errorbar(list(att_cost.keys()), y_axis, yerr=error, capsize=10)
+        plt.bar(
+            x + idx * bar_width,
+            y_values,
+            width=bar_width,
+            label=legend_name[idx],
+            color=colors[idx % len(colors)],
+            edgecolor='black',
+            linewidth=bar_linewidth,
+            # yerr=errors,
+            capsize=4,
+            alpha=0.9
+        )
 
-    if use_legend:
-        plt.legend(prop={"size": legend_size},
-                   ncol=4,
-                   bbox_to_anchor=(-0.17, 1, 1.2, 0),
-                   loc='lower left',
-                   mode="expand")
-    plt.xticks(list(att_cost.keys()), varying_range, fontsize=axis_size)
+    plt.xticks(x + bar_width * (n_schemes - 1) / 2, x_labels, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
     plt.xlabel("Attack Success Rate", fontsize=font_size)
     plt.ylabel("Attack Cost", fontsize=font_size)
+
+    if use_legend:
+        plt.legend(
+            prop={"size": legend_size},
+            ncol=4,
+            bbox_to_anchor=(-0.17, 1, 1.2, 0),
+            loc='lower left',
+            mode="expand"
+        )
+
     plt.tight_layout()
     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
     plt.savefig("Figure/All-In-One/varying_AAP/att_cost.svg", dpi=figure_dpi)
@@ -2103,59 +2246,163 @@ def display_cost_varying_AAP():
     plt.savefig("Figure/All-In-One/varying_AAP/att_cost.png", dpi=figure_dpi)
     plt.show()
 
-
-    # defender cost
+    # 画 defender cost
     plt.figure(figsize=(figure_width, figure_high + 0.75))
-    for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/def_cost.pkl", "rb")
-        def_cost = pickle.load(the_file)
-        the_file.close()
+    for idx, scheme in enumerate(schemes):
+        with open(f"data/{scheme}/varying_AAP/def_cost.pkl", "rb") as f:
+            def_cost = pickle.load(f)
 
-        y_axis = np.zeros(len(def_cost))
-        error = np.zeros(len(att_cost))
-        for varying_key in def_cost.keys():
+        y_values = np.zeros(n_groups)
+        errors = np.zeros(n_groups)
+        for i, key in enumerate(sorted(def_cost.keys())):
             cost_list = []
-            def_cost_sum = 0
-            def_cost_counter = 0
-            for sim_key in def_cost[varying_key].keys():
-                for cost_per_game in def_cost[varying_key][sim_key]:
-                    def_cost_sum += sum(cost_per_game)
-                    cost_list += list(cost_per_game)
-                    def_cost_counter += len(cost_per_game)
-            y_axis[varying_key] = def_cost_sum/def_cost_counter
-            error[varying_key] = np.std(cost_list)
+            for sim_key in def_cost[key].keys():
+                for cost_per_game in def_cost[key][sim_key]:
+                    cost_list.extend(cost_per_game)
+            y_values[i] = np.mean(cost_list)
+            errors[i] = np.std(cost_list)
 
-        plt.plot(list(def_cost.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
-        # plt.errorbar(list(att_cost.keys()), y_axis, yerr=error, capsize=10)
+        plt.bar(
+            x + idx * bar_width,
+            y_values,
+            width=bar_width,
+            label=legend_name[idx],
+            color=colors[idx % len(colors)],
+            edgecolor='black',
+            linewidth=bar_linewidth,
+            # yerr=errors,
+            capsize=4,
+            alpha=0.9
+        )
 
-    if use_legend:
-        plt.legend(prop={"size": legend_size},
-                   ncol=4,
-                   bbox_to_anchor=(-0.17, 1, 1.2, 0),
-                   loc='lower left',
-                   mode="expand")
-    plt.xticks(list(def_cost.keys()), varying_range, fontsize=axis_size)
+    plt.xticks(x + bar_width * (n_schemes - 1) / 2, x_labels, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
     plt.xlabel("Attack Success Rate", fontsize=font_size)
     plt.ylabel("Defense Cost", fontsize=font_size)
+
+    if use_legend:
+        plt.legend(
+            prop={"size": legend_size},
+            ncol=4,
+            bbox_to_anchor=(-0.17, 1, 1.2, 0),
+            loc='lower left',
+            mode="expand"
+        )
+
     plt.tight_layout()
-    os.makedirs("Figure/All-In-One/varying", exist_ok=True)
     plt.savefig("Figure/All-In-One/varying_AAP/def_cost.svg", dpi=figure_dpi)
     plt.savefig("Figure/All-In-One/varying_AAP/def_cost.eps", dpi=figure_dpi)
     plt.savefig("Figure/All-In-One/varying_AAP/def_cost.png", dpi=figure_dpi)
     plt.show()
 
-def display_HEU_varying_AAP():
-    # AHEU
-    plt.figure(figsize=(figure_width, figure_high))
-    for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/att_HEU.pkl", "rb")
-        att_HEU = pickle.load(the_file)
-        the_file.close()
+
+
+# def display_HEU_varying_AAP():
+#     # AHEU
+#     plt.figure(figsize=(figure_width, figure_high))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/att_HEU.pkl", "rb")
+#         att_HEU = pickle.load(the_file)
+#         the_file.close()
+#
+#         y_axis = np.zeros(len(att_HEU))
+#         for varying_key in att_HEU.keys():
+#             att_HEU_sum = 0
+#             att_HEU_counter = 0
+#             for sim_key in att_HEU[varying_key].keys():
+#                 for HEU_per_game in att_HEU[varying_key][sim_key]:
+#                     att_HEU_sum += sum(HEU_per_game)
+#                     att_HEU_counter += len(HEU_per_game)
+#             y_axis[varying_key] = att_HEU_sum / att_HEU_counter
+#
+#         plt.plot(list(att_HEU.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=4,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#     plt.xticks(list(att_HEU.keys()), varying_range, fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Attack Success Rate", fontsize=font_size)
+#     plt.ylabel("BD-AHEU", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_AAP/AHEU.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/AHEU.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/AHEU.png", dpi=figure_dpi)
+#     plt.show()
+#
+#     # DHEU
+#     plt.figure(figsize=(figure_width, figure_high))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/def_HEU.pkl", "rb")
+#         def_HEU = pickle.load(the_file)
+#         the_file.close()
+#
+#         y_axis = np.zeros(len(def_HEU))
+#         for varying_key in def_HEU.keys():
+#             def_HEU_sum = 0
+#             def_HEU_counter = 0
+#             for sim_key in def_HEU[varying_key].keys():
+#                 for HEU_per_game in def_HEU[varying_key][sim_key]:
+#                     if isinstance(HEU_per_game, (np.float64, float, int)):
+#                         # 如果是单个数值
+#                         def_HEU_sum += HEU_per_game
+#                         def_HEU_counter += 1
+#                     else:
+#                         # 如果是可迭代的，如列表
+#                         def_HEU_sum += sum(HEU_per_game)
+#                         def_HEU_counter += len(HEU_per_game)
+#
+#                 y_axis[varying_key] = def_HEU_sum / def_HEU_counter
+#
+#         plt.plot(list(def_HEU.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=4,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#     plt.xticks(list(def_HEU.keys()), varying_range, fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Attack Success Rate", fontsize=font_size)
+#     plt.ylabel("BD-DHEU", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_AAP/DHEU.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/DHEU.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/DHEU.png", dpi=figure_dpi)
+#     plt.show()
+
+def display_HEU_varying_AAP(color_list=None, hatch_list=None, bar_linewidth=None):
+    # AHEU - attacker HEU
+    plt.figure(figsize=(figure_width, figure_high + 0.75))
+    n_schemes = len(schemes)
+    if color_list is None:
+        color_list = ['tab:blue', 'tab:orange', 'tab:green', 'tab:red', 'tab:purple', 'tab:brown', 'tab:pink',
+                      'tab:gray', 'tab:olive', 'tab:cyan'][:n_schemes]
+    if hatch_list is None:
+        hatch_list = [''] * n_schemes
+    if bar_linewidth is None:
+        bar_linewidth = 1.0
+
+    the_file = open("data/" + schemes[0] + "/varying_AAP/AAP_Range.pkl", "rb")
+    varying_range = pickle.load(the_file)
+    the_file.close()
+    x_labels = varying_range
+    x = np.arange(len(x_labels))
+    bar_width = 0.8 / n_schemes
+
+    for schemes_index in range(n_schemes):
+        with open("data/" + schemes[schemes_index] + "/varying_AAP/att_HEU.pkl", "rb") as the_file:
+            att_HEU = pickle.load(the_file)
 
         y_axis = np.zeros(len(att_HEU))
         for varying_key in att_HEU.keys():
@@ -2167,7 +2414,13 @@ def display_HEU_varying_AAP():
                     att_HEU_counter += len(HEU_per_game)
             y_axis[varying_key] = att_HEU_sum / att_HEU_counter
 
-        plt.plot(list(att_HEU.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+        plt.bar(x + bar_width * schemes_index, y_axis,
+                width=bar_width,
+                label=schemes[schemes_index],
+                color=color_list[schemes_index],
+                hatch=hatch_list[schemes_index],
+                edgecolor='black',
+                linewidth=bar_linewidth)
 
     if use_legend:
         plt.legend(prop={"size": legend_size},
@@ -2175,7 +2428,8 @@ def display_HEU_varying_AAP():
                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
                    loc='lower left',
                    mode="expand")
-    plt.xticks(list(att_HEU.keys()), varying_range, fontsize=axis_size)
+
+    plt.xticks(x + bar_width * (n_schemes - 1) / 2, x_labels, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
     plt.xlabel("Attack Success Rate", fontsize=font_size)
     plt.ylabel("BD-AHEU", fontsize=font_size)
@@ -2186,14 +2440,12 @@ def display_HEU_varying_AAP():
     plt.savefig("Figure/All-In-One/varying_AAP/AHEU.png", dpi=figure_dpi)
     plt.show()
 
-    # DHEU
-    plt.figure(figsize=(figure_width, figure_high))
-    for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/def_HEU.pkl", "rb")
-        def_HEU = pickle.load(the_file)
-        the_file.close()
+    # DHEU - defender HEU
+    plt.figure(figsize=(figure_width, figure_high + 0.75))
+
+    for schemes_index in range(n_schemes):
+        with open("data/" + schemes[schemes_index] + "/varying_AAP/def_HEU.pkl", "rb") as the_file:
+            def_HEU = pickle.load(the_file)
 
         y_axis = np.zeros(len(def_HEU))
         for varying_key in def_HEU.keys():
@@ -2202,17 +2454,20 @@ def display_HEU_varying_AAP():
             for sim_key in def_HEU[varying_key].keys():
                 for HEU_per_game in def_HEU[varying_key][sim_key]:
                     if isinstance(HEU_per_game, (np.float64, float, int)):
-                        # 如果是单个数值
                         def_HEU_sum += HEU_per_game
                         def_HEU_counter += 1
                     else:
-                        # 如果是可迭代的，如列表
                         def_HEU_sum += sum(HEU_per_game)
                         def_HEU_counter += len(HEU_per_game)
+            y_axis[varying_key] = def_HEU_sum / def_HEU_counter
 
-                y_axis[varying_key] = def_HEU_sum / def_HEU_counter
-
-        plt.plot(list(def_HEU.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+        plt.bar(x + bar_width * schemes_index, y_axis,
+                width=bar_width,
+                label=schemes[schemes_index],
+                color=color_list[schemes_index],
+                hatch=hatch_list[schemes_index],
+                edgecolor='black',
+                linewidth=bar_linewidth)
 
     if use_legend:
         plt.legend(prop={"size": legend_size},
@@ -2220,38 +2475,131 @@ def display_HEU_varying_AAP():
                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
                    loc='lower left',
                    mode="expand")
-    plt.xticks(list(def_HEU.keys()), varying_range, fontsize=axis_size)
+
+    plt.xticks(x + bar_width * (n_schemes - 1) / 2, x_labels, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
     plt.xlabel("Attack Success Rate", fontsize=font_size)
     plt.ylabel("BD-DHEU", fontsize=font_size)
     plt.tight_layout()
-    os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
     plt.savefig("Figure/All-In-One/varying_AAP/DHEU.svg", dpi=figure_dpi)
     plt.savefig("Figure/All-In-One/varying_AAP/DHEU.eps", dpi=figure_dpi)
     plt.savefig("Figure/All-In-One/varying_AAP/DHEU.png", dpi=figure_dpi)
     plt.show()
 
-def display_uncertainty_varying_AAP():
-    # Attack Complexity
+
+
+
+# def display_uncertainty_varying_AAP():
+#     # Attack Complexity
+#     plt.figure(figsize=(figure_width, figure_high))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/att_uncertainty.pkl", "rb")
+#         att_uncertain = pickle.load(the_file)
+#         the_file.close()
+#
+#         y_axis = np.zeros(len(att_uncertain))
+#         for varying_key in att_uncertain.keys():
+#             att_uncertain_sum = 0
+#             att_uncertain_counter = 0
+#             for sim_key in att_uncertain[varying_key].keys():
+#                 for uncertain_per_game in att_uncertain[varying_key][sim_key]:
+#                     att_uncertain_sum += sum(uncertain_per_game)
+#                     att_uncertain_counter += len(uncertain_per_game)
+#             y_axis[varying_key] = att_uncertain_sum / att_uncertain_counter
+#
+#         plt.plot(list(att_uncertain.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=4,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#     plt.xticks(list(att_uncertain.keys()), varying_range, fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Attack Success Rate", fontsize=font_size)
+#     plt.ylabel("AU", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_AAP/att_uncertain.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/att_uncertain.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/att_uncertain.png", dpi=figure_dpi)
+#     plt.show()
+#
+#     # Defender Response Latency
+#     plt.figure(figsize=(figure_width, figure_high))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/def_uncertainty.pkl", "rb")
+#         def_uncertain = pickle.load(the_file)
+#         the_file.close()
+#
+#         y_axis = np.zeros(len(def_uncertain))
+#         for varying_key in def_uncertain.keys():
+#             def_uncertain_sum = 0
+#             def_uncertain_counter = 0
+#             for sim_key in def_uncertain[varying_key].keys():
+#                 def_uncertain_sum += sum(def_uncertain[varying_key][sim_key])
+#                 def_uncertain_counter += len(def_uncertain[varying_key][sim_key])
+#             y_axis[varying_key] = def_uncertain_sum / def_uncertain_counter
+#
+#         plt.plot(list(def_uncertain.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=4,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#     plt.xticks(list(def_uncertain.keys()), varying_range, fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Attack Success Rate", fontsize=font_size)
+#     plt.ylabel("DU", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_AAP/def_uncertain.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/def_uncertain.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/def_uncertain.png", dpi=figure_dpi)
+#     plt.show()
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import os
+import pickle
+
+def display_uncertainty_varying_AAP(color_list=None):
+    # === 公共参数 ===
+    num_schemes = len(schemes)
+    bar_width = 0.08  # 控制柱子宽度
+    base_range = pickle.load(open(f"data/{schemes[0]}/varying_AAP/AAP_Range.pkl", "rb"))
+    x_base = np.arange(len(base_range))  # 横坐标位置
+
+    # === AU: 攻击不确定性柱状图 ===
     plt.figure(figsize=(figure_width, figure_high))
-    for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/att_uncertainty.pkl", "rb")
-        att_uncertain = pickle.load(the_file)
-        the_file.close()
+    for schemes_index in range(num_schemes):
+        scheme = schemes[schemes_index]
+        varying_range = pickle.load(open(f"data/{scheme}/varying_AAP/AAP_Range.pkl", "rb"))
+        att_uncertain = pickle.load(open(f"data/{scheme}/varying_AAP/att_uncertainty.pkl", "rb"))
 
         y_axis = np.zeros(len(att_uncertain))
-        for varying_key in att_uncertain.keys():
-            att_uncertain_sum = 0
-            att_uncertain_counter = 0
+        for i, varying_key in enumerate(att_uncertain.keys()):
+            total = 0
+            count = 0
             for sim_key in att_uncertain[varying_key].keys():
-                for uncertain_per_game in att_uncertain[varying_key][sim_key]:
-                    att_uncertain_sum += sum(uncertain_per_game)
-                    att_uncertain_counter += len(uncertain_per_game)
-            y_axis[varying_key] = att_uncertain_sum / att_uncertain_counter
+                for u in att_uncertain[varying_key][sim_key]:
+                    total += sum(u)
+                    count += len(u)
+            y_axis[i] = total / count if count > 0 else 0
 
-        plt.plot(list(att_uncertain.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+        offset_x = x_base + (schemes_index - num_schemes / 2) * bar_width + bar_width / 2
+        plt.bar(offset_x, y_axis,
+                width=bar_width,
+                label=scheme,
+                color=color_list[schemes_index] if 'color_list' in globals() else None)
 
     if use_legend:
         plt.legend(prop={"size": legend_size},
@@ -2259,7 +2607,7 @@ def display_uncertainty_varying_AAP():
                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
                    loc='lower left',
                    mode="expand")
-    plt.xticks(list(att_uncertain.keys()), varying_range, fontsize=axis_size)
+    plt.xticks(x_base, base_range, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
     plt.xlabel("Attack Success Rate", fontsize=font_size)
     plt.ylabel("AU", fontsize=font_size)
@@ -2270,25 +2618,27 @@ def display_uncertainty_varying_AAP():
     plt.savefig("Figure/All-In-One/varying_AAP/att_uncertain.png", dpi=figure_dpi)
     plt.show()
 
-    # Defender Response Latency
+    # === DU: 防御不确定性柱状图 ===
     plt.figure(figsize=(figure_width, figure_high))
-    for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/def_uncertainty.pkl", "rb")
-        def_uncertain = pickle.load(the_file)
-        the_file.close()
+    for schemes_index in range(num_schemes):
+        scheme = schemes[schemes_index]
+        varying_range = pickle.load(open(f"data/{scheme}/varying_AAP/AAP_Range.pkl", "rb"))
+        def_uncertain = pickle.load(open(f"data/{scheme}/varying_AAP/def_uncertainty.pkl", "rb"))
 
         y_axis = np.zeros(len(def_uncertain))
-        for varying_key in def_uncertain.keys():
-            def_uncertain_sum = 0
-            def_uncertain_counter = 0
+        for i, varying_key in enumerate(def_uncertain.keys()):
+            total = 0
+            count = 0
             for sim_key in def_uncertain[varying_key].keys():
-                def_uncertain_sum += sum(def_uncertain[varying_key][sim_key])
-                def_uncertain_counter += len(def_uncertain[varying_key][sim_key])
-            y_axis[varying_key] = def_uncertain_sum / def_uncertain_counter
+                total += sum(def_uncertain[varying_key][sim_key])
+                count += len(def_uncertain[varying_key][sim_key])
+            y_axis[i] = total / count if count > 0 else 0
 
-        plt.plot(list(def_uncertain.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+        offset_x = x_base + (schemes_index - num_schemes / 2) * bar_width + bar_width / 2
+        plt.bar(offset_x, y_axis,
+                width=bar_width,
+                label=scheme,
+                color=color_list[schemes_index] if 'color_list' in globals() else None)
 
     if use_legend:
         plt.legend(prop={"size": legend_size},
@@ -2296,16 +2646,17 @@ def display_uncertainty_varying_AAP():
                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
                    loc='lower left',
                    mode="expand")
-    plt.xticks(list(def_uncertain.keys()), varying_range, fontsize=axis_size)
+    plt.xticks(x_base, base_range, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
     plt.xlabel("Attack Success Rate", fontsize=font_size)
     plt.ylabel("DU", fontsize=font_size)
     plt.tight_layout()
-    os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
     plt.savefig("Figure/All-In-One/varying_AAP/def_uncertain.svg", dpi=figure_dpi)
     plt.savefig("Figure/All-In-One/varying_AAP/def_uncertain.eps", dpi=figure_dpi)
     plt.savefig("Figure/All-In-One/varying_AAP/def_uncertain.png", dpi=figure_dpi)
     plt.show()
+
+
 
 def display_FPR_varying_AAP():
     plt.figure(figsize=(figure_width, figure_high))
@@ -2552,50 +2903,165 @@ def display_precision_varying_AAP():
     plt.savefig("Figure/All-In-One/varying_AAP/Precision.png", dpi=figure_dpi)
     plt.show()
 
+# def display_MTBF_varying_AAP():
+#     plt.figure(figsize=(figure_width, figure_high))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/MTTSF.pkl", "rb")
+#         MTTSF = pickle.load(the_file)
+#
+#         y_axis = np.zeros(len(MTTSF))
+#         error = np.zeros(len(MTTSF))
+#         for varying_key in MTTSF.keys():
+#             y_axis[varying_key] = np.mean(list(MTTSF[varying_key].values()))
+#             error[varying_key] = np.std(list(MTTSF[varying_key].values()))
+#
+#         plt.plot(list(MTTSF.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+#         # plt.errorbar(list(MTTSF.keys()), y_axis, yerr=error, capsize=10)
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=4,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#
+#     plt.xticks(list(MTTSF.keys()), varying_range,fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Attack Success Rate", fontsize=font_size)
+#     plt.ylabel("MTBF", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_AAP/MTTSF.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/MTTSF.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/MTTSF.png", dpi=figure_dpi)
+#     plt.show()
+
+
 def display_MTBF_varying_AAP():
     plt.figure(figsize=(figure_width, figure_high))
-    for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/MTTSF.pkl", "rb")
-        MTTSF = pickle.load(the_file)
 
-        y_axis = np.zeros(len(MTTSF))
-        error = np.zeros(len(MTTSF))
-        for varying_key in MTTSF.keys():
-            y_axis[varying_key] = np.mean(list(MTTSF[varying_key].values()))
-            error[varying_key] = np.std(list(MTTSF[varying_key].values()))
+    # 定义颜色，与 schemes 数量一致
+    colors = ['tab:blue', 'tab:orange', 'tab:green', 'tab:red',
+              'tab:purple', 'tab:brown', 'tab:pink', 'tab:gray']
 
-        plt.plot(list(MTTSF.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
-        # plt.errorbar(list(MTTSF.keys()), y_axis, yerr=error, capsize=10)
+    n_schemes = len(schemes)
 
-    if use_legend:
-        plt.legend(prop={"size": legend_size},
-                   ncol=4,
-                   bbox_to_anchor=(-0.17, 1, 1.2, 0),
-                   loc='lower left',
-                   mode="expand")
+    # 获取横坐标和组数
+    with open(f"data/{schemes[0]}/varying_AAP/AAP_Range.pkl", "rb") as f:
+        varying_range = pickle.load(f)
 
-    plt.xticks(list(MTTSF.keys()), varying_range,fontsize=axis_size)
+    x_labels = varying_range
+    n_groups = len(x_labels)
+    bar_width = 0.8 / n_schemes  # 每个柱子的宽度（组宽为0.8）
+
+    x = np.arange(n_groups)  # 每组柱子的x基准位置
+
+    for idx, scheme in enumerate(schemes):
+        with open(f"data/{scheme}/varying_AAP/MTTSF.pkl", "rb") as f:
+            MTTSF = pickle.load(f)
+
+        y_values = np.zeros(n_groups)
+        error = np.zeros(n_groups)
+        for i, key in enumerate(sorted(MTTSF.keys())):
+            y_values[i] = np.mean(list(MTTSF[key].values()))
+            error[i] = np.std(list(MTTSF[key].values()))
+
+        plt.bar(
+            x + idx * bar_width,
+            y_values,
+            width=bar_width,
+            label=legend_name[idx],
+            color=colors[idx % len(colors)],
+            edgecolor='black',
+            linewidth=1.0,
+            # yerr=error,  # 如果你不需要误差线可将此行改为：# yerr=None
+            capsize=4,
+            alpha=0.9
+        )
+
+    # 坐标轴和标签设置
+    plt.xticks(x + bar_width * (n_schemes - 1) / 2, x_labels, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
     plt.xlabel("Attack Success Rate", fontsize=font_size)
     plt.ylabel("MTBF", fontsize=font_size)
+
+    # 图例设置
+    if use_legend:
+        plt.legend(
+            prop={"size": legend_size},
+            ncol=4,
+            bbox_to_anchor=(-0.17, 1, 1.2, 0),
+            loc='lower left',
+            mode="expand"
+        )
+
     plt.tight_layout()
+
+    # 保存图像
     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
     plt.savefig("Figure/All-In-One/varying_AAP/MTTSF.svg", dpi=figure_dpi)
     plt.savefig("Figure/All-In-One/varying_AAP/MTTSF.eps", dpi=figure_dpi)
     plt.savefig("Figure/All-In-One/varying_AAP/MTTSF.png", dpi=figure_dpi)
     plt.show()
+#
+# def display_FAR_varying_AAP():
+#
+#     plt.figure(figsize=(figure_width, figure_high))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/FPR.pkl", "rb")
+#         FPR = pickle.load(the_file)
+#         the_file.close()
+#
+#         y_axis = np.zeros(len(FPR))
+#         for varying_key in FPR.keys():
+#             FPR_sum = 0
+#             FPR_counter = 0
+#             for sim_key in FPR[varying_key].keys():
+#                 FPR_sum += sum(FPR[varying_key][sim_key])
+#                 FPR_counter += len(FPR[varying_key][sim_key])
+#             y_axis[varying_key] = FPR_sum / FPR_counter
+#
+#         plt.plot(list(FPR.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=4,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#     plt.xticks(list(FPR.keys()), varying_range, fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Attack Success Rate", fontsize=font_size)
+#     plt.ylabel("FAR", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_AAP/FPR.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/FPR.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/FPR.png", dpi=figure_dpi)
+#     plt.show()
+
 
 def display_FAR_varying_AAP():
-
     plt.figure(figsize=(figure_width, figure_high))
+
+    x_labels = None
+    x = None
+    bar_width = 0.1
+    offset = -(len(schemes) - 1) * bar_width / 2
+
     for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/FPR.pkl", "rb")
-        FPR = pickle.load(the_file)
-        the_file.close()
+        with open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb") as f:
+            varying_range = pickle.load(f)
+        with open("data/" + schemes[schemes_index] + "/varying_AAP/FPR.pkl", "rb") as f:
+            FPR = pickle.load(f)
+
+        if x_labels is None:
+            x_labels = varying_range
+            x = np.arange(len(x_labels))
 
         y_axis = np.zeros(len(FPR))
         for varying_key in FPR.keys():
@@ -2606,7 +3072,10 @@ def display_FAR_varying_AAP():
                 FPR_counter += len(FPR[varying_key][sim_key])
             y_axis[varying_key] = FPR_sum / FPR_counter
 
-        plt.plot(list(FPR.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+        plt.bar(x + offset + schemes_index * bar_width,
+                y_axis,
+                width=bar_width,
+                label=schemes[schemes_index])
 
     if use_legend:
         plt.legend(prop={"size": legend_size},
@@ -2614,16 +3083,19 @@ def display_FAR_varying_AAP():
                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
                    loc='lower left',
                    mode="expand")
-    plt.xticks(list(FPR.keys()), varying_range, fontsize=axis_size)
+
+    plt.xticks(x, x_labels, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
     plt.xlabel("Attack Success Rate", fontsize=font_size)
     plt.ylabel("FAR", fontsize=font_size)
     plt.tight_layout()
     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
-    plt.savefig("Figure/All-In-One/varying_AAP/FPR.svg", dpi=figure_dpi)
-    plt.savefig("Figure/All-In-One/varying_AAP/FPR.eps", dpi=figure_dpi)
-    plt.savefig("Figure/All-In-One/varying_AAP/FPR.png", dpi=figure_dpi)
+    plt.savefig("Figure/All-In-One/varying_AAP/FPR_bar.svg", dpi=figure_dpi)
+    plt.savefig("Figure/All-In-One/varying_AAP/FPR_bar.eps", dpi=figure_dpi)
+    plt.savefig("Figure/All-In-One/varying_AAP/FPR_bar.png", dpi=figure_dpi)
     plt.show()
+
+
 
 
 def display_NRR_varying_AAP():
@@ -2664,37 +3136,106 @@ def display_NRR_varying_AAP():
     plt.show()
 
 
+# def display_DR_varying_AAP():
+#     plt.figure(figsize=(figure_width, figure_high))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/TPR.pkl", "rb")
+#         TPR = pickle.load(the_file)
+#         the_file.close()
+#
+#         y_axis = np.zeros(len(TPR))
+#         for varying_key in TPR.keys():
+#             TPR_sum = 0
+#             TPR_counter = 0
+#             for sim_key in TPR[varying_key].keys():
+#                 TPR_sum += sum(TPR[varying_key][sim_key])
+#                 TPR_counter += len(TPR[varying_key][sim_key])
+#             y_axis[varying_key] = TPR_sum / TPR_counter
+#
+#         plt.plot(list(TPR.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=4,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#     plt.xticks(list(TPR.keys()), varying_range, fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Attack Success Rate", fontsize=font_size)
+#     plt.ylabel("DR", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_AAP/TPR.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/TPR.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_AAP/TPR.png", dpi=figure_dpi)
+#     plt.show()
+#
+#
 def display_DR_varying_AAP():
     plt.figure(figsize=(figure_width, figure_high))
-    for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/AAP_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_AAP/TPR.pkl", "rb")
-        TPR = pickle.load(the_file)
-        the_file.close()
 
-        y_axis = np.zeros(len(TPR))
-        for varying_key in TPR.keys():
+    # 定义颜色（与 schemes 数量匹配）
+    colors = ['tab:blue', 'tab:orange', 'tab:green', 'tab:red',
+              'tab:purple', 'tab:brown', 'tab:pink', 'tab:gray']
+
+    n_schemes = len(schemes)
+
+    # 获取横坐标标签
+    with open(f"data/{schemes[0]}/varying_AAP/AAP_Range.pkl", "rb") as f:
+        varying_range = pickle.load(f)
+
+    x_labels = varying_range
+    n_groups = len(x_labels)
+    bar_width = 0.8 / n_schemes
+    x = np.arange(n_groups)
+
+    for idx, scheme in enumerate(schemes):
+        with open(f"data/{scheme}/varying_AAP/TPR.pkl", "rb") as f:
+            TPR = pickle.load(f)
+
+        y_values = np.zeros(n_groups)
+        for i, key in enumerate(sorted(TPR.keys())):
             TPR_sum = 0
             TPR_counter = 0
-            for sim_key in TPR[varying_key].keys():
-                TPR_sum += sum(TPR[varying_key][sim_key])
-                TPR_counter += len(TPR[varying_key][sim_key])
-            y_axis[varying_key] = TPR_sum / TPR_counter
+            for sim_key in TPR[key]:
+                TPR_sum += sum(TPR[key][sim_key])
+                TPR_counter += len(TPR[key][sim_key])
+            y_values[i] = TPR_sum / TPR_counter if TPR_counter > 0 else 0
 
-        plt.plot(list(TPR.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=schemes[schemes_index])
+        plt.bar(
+            x + idx * bar_width,
+            y_values,
+            width=bar_width,
+            label=legend_name[idx],
+            color=colors[idx % len(colors)],
+            edgecolor='black',
+            linewidth=1.0,
+            alpha=0.9
+        )
 
-    if use_legend:
-        plt.legend(prop={"size": legend_size},
-                   ncol=4,
-                   bbox_to_anchor=(-0.17, 1, 1.2, 0),
-                   loc='lower left',
-                   mode="expand")
-    plt.xticks(list(TPR.keys()), varying_range, fontsize=axis_size)
+    # 坐标轴与标签设置
+    plt.xticks(x + bar_width * (n_schemes - 1) / 2, x_labels, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
     plt.xlabel("Attack Success Rate", fontsize=font_size)
     plt.ylabel("DR", fontsize=font_size)
+    plt.ylim(0.9, 0.92)  # 设置纵坐标范围：从0.9开始
+
+    # 图例设置
+    if use_legend:
+        plt.legend(
+            prop={"size": legend_size},
+            ncol=4,
+            bbox_to_anchor=(-0.17, 1, 1.2, 0),
+            loc='lower left',
+            mode="expand"
+        )
+
     plt.tight_layout()
+
+    # 保存图像
     os.makedirs("Figure/All-In-One/varying_AAP", exist_ok=True)
     plt.savefig("Figure/All-In-One/varying_AAP/TPR.svg", dpi=figure_dpi)
     plt.savefig("Figure/All-In-One/varying_AAP/TPR.eps", dpi=figure_dpi)
@@ -2740,25 +3281,84 @@ def display_MR_varying_AAP():
     plt.savefig("Figure/All-In-One/varying_AAP/FNR.png", dpi=figure_dpi)
     plt.show()
 
-def display_DR_varying_LR():
+# def display_DR_varying_LR():
+#     plt.figure(figsize=(figure_width, figure_high))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/LR_D3QN_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/TPR.pkl", "rb")
+#         TPR = pickle.load(the_file)
+#         the_file.close()
+#
+#         y_axis = np.zeros(len(TPR))
+#         for varying_key in TPR.keys():
+#             TPR_sum = 0
+#             TPR_counter = 0
+#             for sim_key in TPR[varying_key].keys():
+#                 TPR_sum += sum(TPR[varying_key][sim_key])
+#                 TPR_counter += len(TPR[varying_key][sim_key])
+#             y_axis[varying_key] = TPR_sum / TPR_counter
+#
+#         plt.plot(list(TPR.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=legend_name[schemes_index])
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=3,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#     plt.xticks(list(TPR.keys()), varying_range, fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Learning Rate", fontsize=font_size)
+#     plt.ylabel("DR", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying_LR", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_LR/TPR.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_LR/TPR.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_LR/TPR.png", dpi=figure_dpi)
+#     plt.show()
+
+
+def display_DR_varying_LR(color_list=None):
     plt.figure(figsize=(figure_width, figure_high))
-    for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/LR_D3QN_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/TPR.pkl", "rb")
-        TPR = pickle.load(the_file)
-        the_file.close()
 
+    num_schemes = len(schemes)
+    plt.ylim(0.88, 0.92)
+    bar_width = 0.1  # 可根据实际情况调整宽度
+    x_base = None
+
+    for schemes_index in range(num_schemes):
+        scheme = schemes[schemes_index]
+
+        # 读取横坐标
+        with open(f"data/{scheme}/varying_LR_D3QN/LR_D3QN_Range.pkl", "rb") as f:
+            varying_range = pickle.load(f)
+
+        # 读取TPR
+        with open(f"data/{scheme}/varying_LR_D3QN/TPR.pkl", "rb") as f:
+            TPR = pickle.load(f)
+
+        if x_base is None:
+            x_base = np.arange(len(varying_range))
+
+        # 计算平均TPR
         y_axis = np.zeros(len(TPR))
-        for varying_key in TPR.keys():
-            TPR_sum = 0
-            TPR_counter = 0
+        for i, varying_key in enumerate(TPR.keys()):
+            total = 0
+            count = 0
             for sim_key in TPR[varying_key].keys():
-                TPR_sum += sum(TPR[varying_key][sim_key])
-                TPR_counter += len(TPR[varying_key][sim_key])
-            y_axis[varying_key] = TPR_sum / TPR_counter
+                total += sum(TPR[varying_key][sim_key])
+                count += len(TPR[varying_key][sim_key])
+            y_axis[i] = total / count if count > 0 else 0
 
-        plt.plot(list(TPR.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=legend_name[schemes_index])
+        # 柱子位置偏移
+        offset_x = x_base + (schemes_index - num_schemes / 2) * bar_width + bar_width / 2
+
+        # 绘制柱子
+        plt.bar(offset_x, y_axis,
+                width=bar_width,
+                label=legend_name[schemes_index],
+                color=color_list[schemes_index] if 'color_list' in globals() else None)
 
     if use_legend:
         plt.legend(prop={"size": legend_size},
@@ -2766,7 +3366,8 @@ def display_DR_varying_LR():
                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
                    loc='lower left',
                    mode="expand")
-    plt.xticks(list(TPR.keys()), varying_range, fontsize=axis_size)
+
+    plt.xticks(x_base, varying_range, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
     plt.xlabel("Learning Rate", fontsize=font_size)
     plt.ylabel("DR", fontsize=font_size)
@@ -2776,6 +3377,12 @@ def display_DR_varying_LR():
     plt.savefig("Figure/All-In-One/varying_LR/TPR.eps", dpi=figure_dpi)
     plt.savefig("Figure/All-In-One/varying_LR/TPR.png", dpi=figure_dpi)
     plt.show()
+
+
+
+
+
+
 
 # def display_TPR_varying_LR():
 #
@@ -2883,15 +3490,61 @@ def display_DR_varying_LR():
 
 
 
-def display_FAR_varying_LR():
+# def display_FAR_varying_LR():
+#
+#     plt.figure(figsize=(figure_width, figure_high))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/LR_D3QN_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/FPR.pkl", "rb")
+#         FPR = pickle.load(the_file)
+#         the_file.close()
+#
+#         y_axis = np.zeros(len(FPR))
+#         for varying_key in FPR.keys():
+#             FPR_sum = 0
+#             FPR_counter = 0
+#             for sim_key in FPR[varying_key].keys():
+#                 FPR_sum += sum(FPR[varying_key][sim_key])
+#                 FPR_counter += len(FPR[varying_key][sim_key])
+#             y_axis[varying_key] = FPR_sum / FPR_counter
+#
+#         plt.plot(list(FPR.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=legend_name[schemes_index])
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=3,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#     plt.xticks(list(FPR.keys()), varying_range, fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Learning Rate", fontsize=font_size)
+#     plt.ylabel("FAR", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying_LR", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_LR/FPR.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_LR/FPR.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_LR/FPR.png", dpi=figure_dpi)
+#     plt.show()
 
+
+def display_FAR_varying_LR(bar_color_list=None):
     plt.figure(figsize=(figure_width, figure_high))
-    for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/LR_D3QN_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/FPR.pkl", "rb")
-        FPR = pickle.load(the_file)
-        the_file.close()
+    num_schemes = len(schemes)
+
+    # 预读横坐标
+    with open("data/" + schemes[0] + "/varying_LR_D3QN/FPR.pkl", "rb") as f:
+        FPR_keys = list(pickle.load(f).keys())
+
+    x_keys = list(range(len(FPR_keys)))
+    bar_width = 0.8 / num_schemes
+
+    for schemes_index in range(num_schemes):
+        with open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/LR_D3QN_Range.pkl", "rb") as f:
+            varying_range = pickle.load(f)
+        with open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/FPR.pkl", "rb") as f:
+            FPR = pickle.load(f)
 
         y_axis = np.zeros(len(FPR))
         for varying_key in FPR.keys():
@@ -2902,7 +3555,17 @@ def display_FAR_varying_LR():
                 FPR_counter += len(FPR[varying_key][sim_key])
             y_axis[varying_key] = FPR_sum / FPR_counter
 
-        plt.plot(list(FPR.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth, markersize=marker_size, marker=marker_list[schemes_index], label=legend_name[schemes_index])
+        offset = (schemes_index - num_schemes / 2) * bar_width + bar_width / 2
+        x_pos = [x + offset for x in x_keys]
+
+        plt.bar(
+            x_pos,
+            y_axis,
+            width=bar_width,
+            label=legend_name[schemes_index],
+            edgecolor='black',
+            color=bar_color_list[schemes_index] if 'bar_color_list' in globals() else None
+        )
 
     if use_legend:
         plt.legend(prop={"size": legend_size},
@@ -2910,10 +3573,12 @@ def display_FAR_varying_LR():
                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
                    loc='lower left',
                    mode="expand")
-    plt.xticks(list(FPR.keys()), varying_range, fontsize=axis_size)
+
+    plt.xticks(x_keys, varying_range, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
     plt.xlabel("Learning Rate", fontsize=font_size)
     plt.ylabel("FAR", fontsize=font_size)
+    plt.ylim(0.08, 0.11)  # 设置纵坐标从 0 到 0.2
     plt.tight_layout()
     os.makedirs("Figure/All-In-One/varying_LR", exist_ok=True)
     plt.savefig("Figure/All-In-One/varying_LR/FPR.svg", dpi=figure_dpi)
@@ -2923,24 +3588,87 @@ def display_FAR_varying_LR():
 
 
 
-def display_MTBF_varying_LR():
+
+
+
+
+
+
+
+
+
+# def display_MTBF_varying_LR():
+#     plt.figure(figsize=(figure_width, figure_high))
+#     for schemes_index in range(len(schemes)):
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/LR_D3QN_Range.pkl", "rb")
+#         varying_range = pickle.load(the_file)
+#         the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/MTTSF.pkl", "rb")
+#         MTTSF = pickle.load(the_file)
+#
+#         y_axis = np.zeros(len(MTTSF))
+#         error = np.zeros(len(MTTSF))
+#         for varying_key in MTTSF.keys():
+#             y_axis[varying_key] = np.mean(list(MTTSF[varying_key].values()))
+#             error[varying_key] = np.std(list(MTTSF[varying_key].values()))
+#
+#         plt.plot(list(MTTSF.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth,
+#                  markersize=marker_size, marker=marker_list[schemes_index], label=legend_name[schemes_index])
+#         # plt.errorbar(list(MTTSF.keys()), y_axis, yerr=error, capsize=10)
+#
+#
+#     if use_legend:
+#         plt.legend(prop={"size": legend_size},
+#                    ncol=3,
+#                    bbox_to_anchor=(-0.17, 1, 1.2, 0),
+#                    loc='lower left',
+#                    mode="expand")
+#
+#     plt.xticks(list(MTTSF.keys()), varying_range,fontsize=axis_size)
+#     plt.yticks(fontsize=axis_size)
+#     plt.xlabel("Learning Rate", fontsize=font_size)
+#     plt.ylabel("MTBF", fontsize=font_size)
+#     plt.tight_layout()
+#     os.makedirs("Figure/All-In-One/varying_LR", exist_ok=True)
+#     plt.savefig("Figure/All-In-One/varying_LR/MTTSF.svg", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_LR/MTTSF.eps", dpi=figure_dpi)
+#     plt.savefig("Figure/All-In-One/varying_LR/MTTSF.png", dpi=figure_dpi)
+#     plt.show()
+
+
+
+def display_MTBF_varying_LR(bar_color_list=None):
     plt.figure(figsize=(figure_width, figure_high))
-    for schemes_index in range(len(schemes)):
-        the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/LR_D3QN_Range.pkl", "rb")
-        varying_range = pickle.load(the_file)
-        the_file = open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/MTTSF.pkl", "rb")
-        MTTSF = pickle.load(the_file)
+    num_schemes = len(schemes)
+
+    # 提取x轴刻度
+    with open("data/" + schemes[0] + "/varying_LR_D3QN/MTTSF.pkl", "rb") as f:
+        MTTSF_keys = list(pickle.load(f).keys())
+    x_keys = list(range(len(MTTSF_keys)))
+    bar_width = 0.8 / num_schemes
+
+    for schemes_index in range(num_schemes):
+        with open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/LR_D3QN_Range.pkl", "rb") as f:
+            varying_range = pickle.load(f)
+        with open("data/" + schemes[schemes_index] + "/varying_LR_D3QN/MTTSF.pkl", "rb") as f:
+            MTTSF = pickle.load(f)
 
         y_axis = np.zeros(len(MTTSF))
-        error = np.zeros(len(MTTSF))
+
         for varying_key in MTTSF.keys():
-            y_axis[varying_key] = np.mean(list(MTTSF[varying_key].values()))
-            error[varying_key] = np.std(list(MTTSF[varying_key].values()))
+            values = list(MTTSF[varying_key].values())
+            y_axis[varying_key] = np.mean(values)
 
-        plt.plot(list(MTTSF.keys()), y_axis, linestyle=all_linestyle[schemes_index], linewidth=figure_linewidth,
-                 markersize=marker_size, marker=marker_list[schemes_index], label=legend_name[schemes_index])
-        # plt.errorbar(list(MTTSF.keys()), y_axis, yerr=error, capsize=10)
+        offset = (schemes_index - num_schemes / 2) * bar_width + bar_width / 2
+        x_pos = [x + offset for x in x_keys]
 
+        plt.bar(
+            x_pos,
+            y_axis,
+            width=bar_width,
+            label=legend_name[schemes_index],
+            edgecolor='black',
+            color=bar_color_list[schemes_index] if 'bar_color_list' in globals() else None
+        )
 
     if use_legend:
         plt.legend(prop={"size": legend_size},
@@ -2949,8 +3677,9 @@ def display_MTBF_varying_LR():
                    loc='lower left',
                    mode="expand")
 
-    plt.xticks(list(MTTSF.keys()), varying_range,fontsize=axis_size)
+    plt.xticks(x_keys, varying_range, fontsize=axis_size)
     plt.yticks(fontsize=axis_size)
+    plt.ylim(0, 50)  # 设置纵坐标范围为 0 到 50
     plt.xlabel("Learning Rate", fontsize=font_size)
     plt.ylabel("MTBF", fontsize=font_size)
     plt.tight_layout()
@@ -2959,6 +3688,8 @@ def display_MTBF_varying_LR():
     plt.savefig("Figure/All-In-One/varying_LR/MTTSF.eps", dpi=figure_dpi)
     plt.savefig("Figure/All-In-One/varying_LR/MTTSF.png", dpi=figure_dpi)
     plt.show()
+
+
 
 
 def display_HEU_LR():
@@ -3534,7 +4265,7 @@ if __name__ == '__main__':
     # display_MR_varying_AAP()   # Miss Rate (漏报率)
     # display_cost_varying_AAP()
     # display_HEU_varying_AAP()
-    display_uncertainty_varying_AAP()
+    # display_uncertainty_varying_AAP()
 
     # display_MTBF_varying_VUB()
     # display_FAR_varying_VUB()
@@ -3553,10 +4284,10 @@ if __name__ == '__main__':
 
 
 
-    # display_DR_varying_LR()
-    # display_FAR_varying_LR()
-    # display_MTBF_varying_LR()
-    # display_HEU_LR()
+    display_DR_varying_LR()
+    display_FAR_varying_LR()
+    display_MTBF_varying_LR()
+    display_HEU_LR()
     # display_cost_varying_LR()
     # display_hitting_prob_LR()
 

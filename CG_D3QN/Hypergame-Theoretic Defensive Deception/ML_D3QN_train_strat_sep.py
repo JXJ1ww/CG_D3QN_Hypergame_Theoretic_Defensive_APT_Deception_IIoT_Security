@@ -332,8 +332,8 @@ def train_D3QN_predict_action_vary_AAP(schemes, x_length, n_neighbors, strategy_
 
 
 def train_D3QN_predict_action_vary_LR(schemes, x_length, n_neighbors, strategy_number):
-    # LR_list = [0.00001, 0.0001, 0.001, 0.01, 0.1]
-    LR_list = [0.00001]
+    LR_list = [0.00001, 0.0001, 0.001, 0.01, 0.1]
+    # LR_list = [0.00001]
 
     for LR in LR_list:
         d3qn = D3QN(D3QNPolicy, optim.Adam)
@@ -449,10 +449,10 @@ if __name__ == '__main__':
     d3qn_schemes1 = ["D3QN_collect_data_IPI"]
 
     # train_D3QN_predict_action(d3qn_schemes1, x_length, n_neighbors, strategy_number)
-    # train_D3QN_predict_action_vary_AAP(d3qn_schemes1, x_length, n_neighbors, strategy_number)
+    train_D3QN_predict_action_vary_AAP(d3qn_schemes1, x_length, n_neighbors, strategy_number)
     # train_D3QN_predict_action_vary_VUB(d3qn_schemes, x_length, n_neighbors, strategy_number)
 
     # LR训练模型
-    train_D3QN_predict_action_vary_LR(d3qn_schemes, x_length, n_neighbors, strategy_number)
+    # train_D3QN_predict_action_vary_LR(d3qn_schemes, x_length, n_neighbors, strategy_number)
     print('The scikit-learn version is {}.'.format(sklearn.__version__))
     print("Project took", time.time() - start, "seconds.")
